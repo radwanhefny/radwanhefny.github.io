@@ -522,32 +522,6 @@ body {
   position: relative;
 }
 
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.05;
-  background-image: url("../images/logo-nav.webp"), url("../images/logo-nav.webp");
-  background-repeat: no-repeat, no-repeat;
-  background-position: 98% 20%, 1% 78%;
-  background-size: 18rem, 14rem;
-}
-
-@media (max-width: 960px) {
-  body::after {
-    background-position: 92% 10%, 8% 82%;
-    background-size: 14rem, 12rem;
-  }
-}
-
-@media (max-width: 640px) {
-  body::after {
-    display: none;
-  }
-}
-
 .hero-name {
   font-family: var(--font-heading);
   font-size: clamp(2.5rem, 6vw, 4rem);
