@@ -1006,6 +1006,25 @@ body::after {
   border-radius: 20px;
   margin-top: 4px; 
   margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.project-card:nth-child(-n+2) .project-tags {
+  flex-wrap: nowrap;
+  min-height: 36px;
+}
+
+@media (min-width: 993px) and (max-width: 1100px) {
+  .project-card:nth-child(-n+2) .project-tag {
+    padding: 4px 8px;
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .project-card:nth-child(-n+2) .project-tags {
+    flex-wrap: wrap;
+  }
 }
 
 .project-details-btn {
