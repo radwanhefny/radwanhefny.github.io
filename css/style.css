@@ -926,6 +926,11 @@ body::after {
   row-gap: 12px;
 }
 
+.project-card--content-sized {
+  height: auto;
+  min-height: 600px;
+}
+
 .project-card::after {
   content: '';
   position: absolute;
