@@ -49,6 +49,51 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ===== Contact Form Submission =====
+  const contactForm = document.querySelector('.contact-form');
+  const contactFormStatus = document.getElementById('contact-form-status');
+  const contactSubmitButton = contactForm?.querySelector('button[type="submit"]');
+
+  if (contactForm && contactFormStatus && contactSubmitButton) {
+    const submitLabel = contactSubmitButton.textContent;
+
+    contactForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      contactSubmitButton.disabled = true;
+      contactSubmitButton.textContent = 'Sending...';
+      contactForm.setAttribute('aria-busy', 'true');
+      contactFormStatus.hidden = false;
+      contactFormStatus.dataset.state = 'pending';
+      contactFormStatus.textContent = 'Sending your message...';
+
+      try {
+        const response = await fetch('https://formspree.io/f/xeaknggk', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(contactForm)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Formspree returned HTTP ${response.status}.`);
+        }
+
+        contactFormStatus.dataset.state = 'success';
+        contactFormStatus.textContent = 'Thanks! Your message has been sent. I will get back to you soon.';
+        contactForm.reset();
+      } catch (error) {
+        console.error('Contact form submission failed.', error);
+        contactFormStatus.dataset.state = 'error';
+        contactFormStatus.textContent = 'Your message could not be sent. Please try again or contact me using the links on this page.';
+      } finally {
+        contactSubmitButton.disabled = false;
+        contactSubmitButton.textContent = submitLabel;
+        contactForm.removeAttribute('aria-busy');
+      }
+    });
+  } else if (contactForm) {
+    console.error('Contact form is missing its status message or submit button.');
+  }
+
   // ===== Scroll Reveal Animations =====
   const revealElements = document.querySelectorAll('.reveal');
 
@@ -65,6 +110,107 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   revealElements.forEach(el => revealObserver.observe(el));
+
+  // ===== Testimonial Quote Expansion =====
+  const testimonialTrack = document.querySelector('.testimonials-grid');
+  if (testimonialTrack) {
+    const testimonialCards = Array.from(testimonialTrack.querySelectorAll('.testimonial-card'));
+    const quoteEntries = testimonialCards.map(card => ({
+      card,
+      text: card.querySelector('.testimonial-quote-text'),
+      button: card.querySelector('.testimonial-expand')
+    }));
+    const baselineQuote = quoteEntries[1]?.text;
+    let collapsedCardHeight = 0;
+    let resizeFrame = 0;
+
+    if (!baselineQuote || quoteEntries.some(entry => !entry.text || !entry.button)) {
+      console.error('Testimonial cards are missing quote expansion elements.');
+    } else {
+      function measureQuoteLines(quote) {
+        quote.classList.add('is-measuring');
+        const lineHeight = parseFloat(getComputedStyle(quote).lineHeight);
+        const lineCount = Math.max(1, Math.round(quote.getBoundingClientRect().height / lineHeight));
+        quote.classList.remove('is-measuring');
+        return lineCount;
+      }
+
+      function updateTestimonialLayout() {
+        const baselineLines = measureQuoteLines(baselineQuote);
+        testimonialTrack.style.setProperty('--testimonial-quote-lines', baselineLines);
+        testimonialTrack.style.setProperty('--testimonial-card-height', 'auto');
+
+        quoteEntries.forEach(({ card, text, button }) => {
+          const lineCount = measureQuoteLines(text);
+          const needsMore = lineCount > baselineLines;
+          const isExpanded = text.classList.contains('is-expanded');
+          const visibleLines = needsMore ? Math.max(1, baselineLines - 1) : baselineLines;
+
+          text.style.setProperty('--testimonial-visible-lines', visibleLines);
+          button.hidden = !needsMore && !isExpanded;
+          button.setAttribute('aria-expanded', String(isExpanded));
+          button.textContent = isExpanded ? 'Show less' : 'Read more';
+
+          if (needsMore) card.dataset.hasMore = 'true';
+          else delete card.dataset.hasMore;
+        });
+
+        collapsedCardHeight = Math.ceil(Math.max(...quoteEntries
+          .filter(({ card }) => !card.classList.contains('is-expanded'))
+          .map(({ card }) => card.getBoundingClientRect().height)));
+        testimonialTrack.style.setProperty('--testimonial-card-height', `${collapsedCardHeight}px`);
+      }
+
+      quoteEntries.forEach(({ card, text, button }) => {
+        let collapseTimer;
+        let collapseHandler;
+
+        button.addEventListener('click', () => {
+          if (collapseTimer) window.clearTimeout(collapseTimer);
+          if (collapseHandler) text.removeEventListener('transitionend', collapseHandler);
+          collapseTimer = undefined;
+          collapseHandler = undefined;
+
+          const isExpanding = !text.classList.contains('is-expanded');
+          button.setAttribute('aria-expanded', String(isExpanding));
+          button.textContent = isExpanding ? 'Show less' : 'Read more';
+
+          if (isExpanding) {
+            text.classList.remove('is-collapsing');
+            text.classList.add('is-expanded');
+            card.classList.add('is-expanded');
+            return;
+          }
+
+          text.classList.add('is-collapsing');
+          const finishCollapse = () => {
+            if (text.classList.contains('is-expanded')) return;
+            text.classList.remove('is-expanded', 'is-collapsing');
+            card.classList.remove('is-expanded');
+          };
+
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            finishCollapse();
+            return;
+          }
+
+          collapseHandler = event => {
+            if (event.target === text && event.propertyName === 'max-height') finishCollapse();
+          };
+          text.addEventListener('transitionend', collapseHandler);
+          collapseTimer = window.setTimeout(finishCollapse, 500);
+          text.classList.remove('is-expanded');
+        });
+      });
+
+      updateTestimonialLayout();
+      window.addEventListener('resize', () => {
+        window.cancelAnimationFrame(resizeFrame);
+        resizeFrame = window.requestAnimationFrame(updateTestimonialLayout);
+      });
+      document.fonts.ready.then(updateTestimonialLayout);
+    }
+  }
 
   // ===== Staggered reveal for grid children =====
   const staggerContainers = document.querySelectorAll('[data-stagger]');

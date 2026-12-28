@@ -1513,6 +1513,181 @@ body {
   line-height: 1.75;
 }
 
+.experience-content li {
+  line-height: 1.48;
+}
+
+.experience-content li + li {
+  margin-top: 10px;
+}
+
+body.light-mode .timeline-date,
+body.light-mode .timeline-item h3 {
+  background: linear-gradient(135deg, #b1891e 0%, #c49944 48%, #d8b85f 76%, #b1891e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ===== Testimonials Section ===== */
+#testimonials {
+  background: var(--bg-secondary);
+}
+
+.testimonials-grid {
+  --testimonial-quote-lines: 10;
+  --testimonial-card-height: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  overflow-x: auto;
+  margin: 0 -8px;
+  padding: 8px 8px 24px;
+  scroll-padding-inline: 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: var(--accent) transparent;
+  scrollbar-width: thin;
+}
+
+.testimonial-card {
+  display: flex;
+  flex: 0 0 400px;
+  height: var(--testimonial-card-height);
+  flex-direction: column;
+  padding: 24px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  scroll-snap-align: start;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.testimonial-card.is-expanded {
+  height: auto;
+}
+
+.testimonial-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-glow);
+}
+
+.testimonial-author {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.testimonial-avatar {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.testimonial-author-info {
+  min-width: 0;
+}
+
+.testimonial-author h3 {
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.testimonial-title {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.testimonial-context {
+  margin-top: 14px;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.testimonial-quote {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.testimonial-quote-text {
+  display: -webkit-box;
+  max-height: calc(var(--testimonial-visible-lines, var(--testimonial-quote-lines)) * 1.7em);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--testimonial-visible-lines, var(--testimonial-quote-lines));
+  transition: max-height 0.35s ease;
+}
+
+.testimonial-quote-text.is-expanded {
+  display: block;
+  max-height: 1200px;
+  -webkit-line-clamp: unset;
+}
+
+.testimonial-quote-text.is-collapsing {
+  max-height: calc(var(--testimonial-visible-lines) * 1.7em);
+}
+
+.testimonial-quote-text.is-measuring {
+  display: block;
+  max-height: none;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+.testimonial-expand {
+  display: block;
+  margin-top: 2px;
+  padding: 0;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.testimonial-expand[hidden] {
+  display: none;
+}
+
+.testimonial-expand:hover {
+  color: var(--accent);
+}
+
+.testimonial-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.testimonial-link {
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.testimonial-link:hover {
+  color: var(--accent-light);
+}
+
+.testimonial-link {
+  text-decoration: none;
+}
+
 /* ===== Services Section ===== */
 .services-grid {
   display: grid;
@@ -1561,14 +1736,34 @@ body {
 }
 
 .contact-content {
-  text-align: center;
-  max-width: 600px;
+  max-width: 1060px;
   margin: 0 auto;
+}
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 32px;
+}
+
+.contact-details {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 20px;
+  padding-bottom: 28px;
+}
+
+.contact-details-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
 }
 
 .contact-content p {
   color: var(--text-secondary);
-  margin-bottom: 36px;
+  margin-bottom: 0;
   font-size: 1.05rem;
 }
 
@@ -1576,20 +1771,154 @@ body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 20px;
-  max-width: 800px;
-  margin: 0 auto;
+  width: 100%;
 }
 
 .contact-resume-btn {
   display: inline-flex;
   justify-content: center;
   width: 100%;
-  max-width: 800px;
-  margin: 20px auto 0;
+  min-height: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 14px 32px;
   background: var(--accent-gradient-wide);
   background-color: #c49944;
   background-position: center;
   background-repeat: no-repeat;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  padding: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.contact-form h3 {
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+}
+
+.contact-form .contact-form-status {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--accent-gradient-soft);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.contact-form-status[hidden] {
+  display: none;
+}
+
+.contact-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contact-form-field label {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.contact-form-field input,
+.contact-form-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font: inherit;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.contact-form-field textarea {
+  min-height: 76px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.contact-form-field input::placeholder,
+.contact-form-field textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.contact-form-field input:focus,
+.contact-form-field textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.contact-submit-btn {
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  margin-top: auto;
+  padding: 14px 32px;
+  background: var(--accent-gradient-wide);
+  background-color: #c49944;
+  background-position: center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.contact-submit-btn:hover {
+  background: var(--accent-gradient-wide);
+  background-color: #c49944;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.contact-submit-btn:focus-visible {
+  outline: 3px solid var(--accent-light);
+  outline-offset: 3px;
+}
+
+.contact-submit-btn:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+@media (max-width: 900px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .contact-details {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .contact-form {
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .contact-form-field input,
+  .contact-form-field textarea {
+    font-size: 16px;
+  }
+
+  .contact-details .contact-resume-btn {
+    width: 100%;
+  }
 }
 
 .contact-link {
@@ -1792,6 +2121,10 @@ body {
 
 /* ===== Responsive ===== */
 @media (max-width: 992px) {
+  .testimonial-card {
+    flex-basis: 360px;
+  }
+
   .about-grid {
     /* Keep two columns on small screens for carousel sections */
     grid-template-columns: 1fr 1fr;
@@ -2024,6 +2357,19 @@ body {
   .btn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .testimonials-grid {
+    gap: 16px;
+    margin-right: -16px;
+    padding: 8px 16px 24px 8px;
+    scroll-padding-inline: 8px 16px;
+  }
+
+  .testimonial-card {
+    flex-basis: 88vw;
   }
 }
 
